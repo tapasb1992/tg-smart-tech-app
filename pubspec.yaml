@@ -1,0 +1,18 @@
+name: tg_smart_tech
+description: TG SMART TECHNOLOGY - 100% Offline AC PCB Service Tool powered by Tapas Ghosh
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bluetooth_serial: ^0.4.0
+  shared_preferences: ^2.2.2
+  file_picker: ^6.1.1
+  permission_handler: ^11.1.0
+
+flutter:
+  uses-material-design: true
