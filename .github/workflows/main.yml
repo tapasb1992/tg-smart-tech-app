@@ -21,9 +21,8 @@ jobs:
       - run: |
           mkdir -p lib
           if [ -f main.dart ]; then mv main.dart lib/main.dart; fi
-          flutter create . --org com.tgsmarttech
+          flutter create . --project-name tg_smart_tech --org com.tgsmarttech
           flutter pub get
-          # Fix missing namespace in older flutter_bluetooth_serial plugin
           FBS=$(find ~/.pub-cache -path "*flutter_bluetooth_serial*/android/build.gradle" 2>/dev/null | head -n 1)
           if [ -n "$FBS" ] && ! grep -q "namespace" "$FBS"; then
             sed -i 's/android {/android {\n    namespace "io.github.edufolly.flutterbluetoothserial"/' "$FBS"
