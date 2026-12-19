@@ -16,12 +16,18 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.22.3'
           channel: 'stable'
       - run: |
           mkdir -p lib
           if [ -f main.dart ]; then mv main.dart lib/main.dart; fi
           flutter create . --org com.tgsmarttech
           flutter pub get
+          # Fix missing namespace in older flutter_bluetooth_serial plugin
+          FBS=$(find ~/.pub-cache -path "*flutter_bluetooth_serial*/android/build.gradle" 2>/dev/null | head -n 1)
+          if [ -n "$FBS" ] && ! grep -q "namespace" "$FBS"; then
+            sed -i 's/android {/android {\n    namespace "io.github.edufolly.flutterbluetoothserial"/' "$FBS"
+          fi
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
