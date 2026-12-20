@@ -1146,7 +1146,7 @@ class _DsoPainter extends CustomPainter {
   bool shouldRepaint(covariant _DsoPainter oldDelegate) => true;
 }
 
-// ======================= 5. EEPROM PROGRAMMER + IN-APP VAULT + UNIFIED HEX MONITOR =======================
+// ======================= 5. EEPROM PROGRAMMER + IN-APP VAULT =======================
 class EepromScreen extends StatefulWidget {
   const EepromScreen({super.key});
 
@@ -1304,7 +1304,6 @@ class _EepromScreenState extends State<EepromScreen> {
     final file = File('${vault.path}/$finalName');
     await file.writeAsBytes(_bufferBytes, flush: true);
 
-    // Optional backup copy in user-chosen phone folder
     if (_exportFolder.isNotEmpty) {
       try {
         await File('$_exportFolder${Platform.pathSeparator}$finalName')
@@ -1343,7 +1342,6 @@ class _EepromScreenState extends State<EepromScreen> {
     final bytes = await src.readAsBytes();
     final name = res.files.single.name;
 
-    // Store copy permanently inside App Vault
     final vault = await _getVaultDir();
     await File('${vault.path}/$name').writeAsBytes(bytes, flush: true);
     await _refreshVault();
@@ -1571,8 +1569,6 @@ class _EepromScreenState extends State<EepromScreen> {
           onSelectionChanged: (s) => setState(() => _mode = s.first),
         ),
         const SizedBox(height: 10),
-
-        // UNIFIED EEPROM MONITOR
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
@@ -1689,8 +1685,6 @@ class _EepromScreenState extends State<EepromScreen> {
           ),
         ),
         const SizedBox(height: 10),
-
-        // READ / COPY TO APP VAULT + OPTIONAL BACKUP FOLDER
         Card(
           child: Padding(
             padding: const EdgeInsets.all(10),
@@ -1759,8 +1753,6 @@ class _EepromScreenState extends State<EepromScreen> {
           ),
         ),
         const SizedBox(height: 8),
-
-        // WRITE / ERASE FROM APP VAULT OR IMPORT
         Card(
           child: Padding(
             padding: const EdgeInsets.all(10),
@@ -1838,8 +1830,6 @@ class _EepromScreenState extends State<EepromScreen> {
           ),
         ),
         const SizedBox(height: 8),
-
-        // IN-APP EEPROM VAULT LIST
         Card(
           child: Padding(
             padding: const EdgeInsets.all(10),
@@ -1899,25 +1889,19 @@ class _ResistorScreenState extends State<ResistorScreen> {
   int _bands = 4;
   int _b1 = 1, _b2 = 0, _mul = 2, _tol = 0;
 
-  final List> _digitColors = [
-    {'name': 'Black', 'color': Colors.black},
-    {'name': 'Brown', 'color': const Color(0xFF795548)},
-    {'name': 'Red', 'color': Colors.red},
-    {'name': 'Orange', 'color': Colors.orange},
-    {'name': 'Yellow', 'color': Colors.yellow},
-    {'name': 'Green', 'color': Colors.green},
-    {'name': 'Blue', 'color': Colors.blue},
-    {'name': 'Violet', 'color': Colors.purple},
-    {'name': 'Grey', 'color': Colors.grey},
-    {'name': 'White', 'color': Colors.white},
+  // Type-inferred so copy-paste never drops nested angle brackets
+  final _digitNames = [
+    'Black', 'Brown', 'Red', 'Orange', 'Yellow',
+    'Green', 'Blue', 'Violet', 'Grey', 'White'
+  ];
+  final _digitValues = [
+    Colors.black, Color(0xFF795548), Colors.red, Colors.orange, Colors.yellow,
+    Colors.green, Colors.blue, Colors.purple, Colors.grey, Colors.white
   ];
 
-  final List> _tolColors = [
-    {'name': 'Gold (±5%)', 'color': const Color(0xFFFFD700), 'tol': '±5%'},
-    {'name': 'Silver (±10%)', 'color': const Color(0xFFC0C0C0), 'tol': '±10%'},
-    {'name': 'Brown (±1%)', 'color': const Color(0xFF795548), 'tol': '±1%'},
-    {'name': 'Red (±2%)', 'color': Colors.red, 'tol': '±2%'},
-  ];
+  final _tolNames = ['Gold (±5%)', 'Silver (±10%)', 'Brown (±1%)', 'Red (±2%)'];
+  final _tolValues = [Color(0xFFFFD700), Color(0xFFC0C0C0), Color(0xFF795548), Colors.red];
+  final _tolLabels = ['±5%', '±10%', '±1%', '±2%'];
 
   final TextEditingController _smdCtrl = TextEditingController();
   String _smdResult = 'Enter SMD code (103, 4702, 4R7)';
@@ -1963,7 +1947,7 @@ class _ResistorScreenState extends State<ResistorScreen> {
   @override
   Widget build(BuildContext context) {
     final val = ((_b1 * 10) + _b2) * math.pow(10, _mul).toDouble();
-    final tol = _bands == 3 ? '±20%' : _tolColors[_tol]['tol'] as String;
+    final tol = _bands == 3 ? '±20%' : _tolLabels[_tol];
 
     return DefaultTabController(
       length: 3,
@@ -1996,12 +1980,10 @@ class _ResistorScreenState extends State<ResistorScreen> {
                       height: 105,
                       child: CustomPaint(
                         painter: _ResistorPainter(
-                          b1: _digitColors[_b1]['color'] as Color,
-                          b2: _digitColors[_b2]['color'] as Color,
-                          mul: _digitColors[_mul]['color'] as Color,
-                          tol: _bands == 4
-                              ? _tolColors[_tol]['color'] as Color
-                              : null,
+                          b1: _digitValues[_b1],
+                          b2: _digitValues[_b2],
+                          mul: _digitValues[_mul],
+                          tol: _bands == 4 ? _tolValues[_tol] : null,
                         ),
                       ),
                     ),
@@ -2022,10 +2004,9 @@ class _ResistorScreenState extends State<ResistorScreen> {
                       decoration: const InputDecoration(
                           labelText: 'Band 1', border: OutlineInputBorder()),
                       items: List.generate(
-                        _digitColors.length,
+                        _digitNames.length,
                         (i) => DropdownMenuItem(
-                            value: i,
-                            child: Text(_digitColors[i]['name'] as String)),
+                            value: i, child: Text(_digitNames[i])),
                       ),
                       onChanged: (v) => setState(() => _b1 = v ?? 1),
                     ),
@@ -2035,10 +2016,9 @@ class _ResistorScreenState extends State<ResistorScreen> {
                       decoration: const InputDecoration(
                           labelText: 'Band 2', border: OutlineInputBorder()),
                       items: List.generate(
-                        _digitColors.length,
+                        _digitNames.length,
                         (i) => DropdownMenuItem(
-                            value: i,
-                            child: Text(_digitColors[i]['name'] as String)),
+                            value: i, child: Text(_digitNames[i])),
                       ),
                       onChanged: (v) => setState(() => _b2 = v ?? 0),
                     ),
@@ -2049,11 +2029,10 @@ class _ResistorScreenState extends State<ResistorScreen> {
                           labelText: 'Multiplier (Band 3)',
                           border: OutlineInputBorder()),
                       items: List.generate(
-                        _digitColors.length,
+                        _digitNames.length,
                         (i) => DropdownMenuItem(
                             value: i,
-                            child:
-                                Text('${_digitColors[i]['name']} (×10^$i)')),
+                            child: Text('${_digitNames[i]} (×10^$i)')),
                       ),
                       onChanged: (v) => setState(() => _mul = v ?? 2),
                     ),
@@ -2065,10 +2044,9 @@ class _ResistorScreenState extends State<ResistorScreen> {
                             labelText: 'Tolerance (Band 4)',
                             border: OutlineInputBorder()),
                         items: List.generate(
-                          _tolColors.length,
+                          _tolNames.length,
                           (i) => DropdownMenuItem(
-                              value: i,
-                              child: Text(_tolColors[i]['name'] as String)),
+                              value: i, child: Text(_tolNames[i])),
                         ),
                         onChanged: (v) => setState(() => _tol = v ?? 0),
                       ),
